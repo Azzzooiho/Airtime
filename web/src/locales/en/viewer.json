@@ -1,0 +1,18 @@
+{
+  "noPlay": "Your browser cannot play this video, so Airtime shows single pictures instead. Measuring works the same.",
+  "position": "{{at}} of {{of}}",
+  "cut": "Show the frames here",
+  "cutting": "Cutting out the frames",
+  "frameAlt": "Frame {{n}} of the clip",
+  "steps": "Go through the frames",
+  "back_one": "{{count}} frame back",
+  "back_other": "{{count}} frames back",
+  "forward_one": "{{count}} frame forward",
+  "forward_other": "{{count}} frames forward",
+  "slider": "Position in the cut-out part",
+  "frame": "Frame {{n}} · {{at}}",
+  "play": "Play slowly",
+  "pause": "Stop",
+  "zoom": "Zoom {{n}}×",
+  "panHint": "Drag the picture to move it."
+}

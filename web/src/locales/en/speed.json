@@ -1,0 +1,23 @@
+{
+  "title": "Speed check",
+  "intro": "Read a filmed stopwatch at two moments. That tells Airtime how fast the clip really is.",
+  "back": "Back to the clip",
+  "howTitle": "How do I film a stopwatch?",
+  "how": "Open a stopwatch with hundredths of a second on another phone or on a computer, and start it. Film it for about 10 seconds with exactly the camera setting you use for your jumps. Send that clip under Measure, open it and start this check there.",
+  "first": "First reading",
+  "firstText": "Near the start of the clip, find a frame where every digit is sharp.",
+  "second": "Second reading",
+  "secondText": "Now near the end. At least 3 seconds must have passed on the stopwatch.",
+  "slide": "Slide to a moment with a readable stopwatch",
+  "watch": "What does the stopwatch show?",
+  "watchHint": "For example 12.34 or 1:02.34",
+  "use": "Use this reading",
+  "reading": "The stopwatch shows {{watch}} at frame {{n}}.",
+  "change": "Change this reading",
+  "send": "Work out the speed",
+  "real": "This clip plays at real speed",
+  "slow": "This clip plays {{n}} times slower than real life",
+  "known": "Airtime remembers this for every clip of the same kind. Jumps you already saved with this kind of clip were worked out again.",
+  "markHere": "Mark a jump in this clip",
+  "other": "Choose another clip"
+}

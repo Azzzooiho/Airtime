@@ -1,0 +1,15 @@
+{
+  "setupTitle": "Make your account",
+  "setupCode": "Setup code",
+  "setupCodeHint": "The installer showed it. To see it again, type this on the server: sudo airtime setup-code",
+  "title": "Sign in",
+  "username": "Name",
+  "password": "Password",
+  "passwordHint": "At least 10 characters. A few random words work well.",
+  "twoStep": "Two-step code",
+  "twoStepHint": "From your authenticator app, or one of your recovery codes",
+  "create": "Create account",
+  "signIn": "Sign in",
+  "forgot": "Forgot your password?",
+  "forgotText": "Type this in the terminal of the server. It asks for a new password. Your jumps and videos stay."
+}

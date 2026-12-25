@@ -1,0 +1,21 @@
+[Unit]
+Description=Install a prepared Airtime update
+Documentation=https://github.com/azzzooiho/airtime
+# Started by the helper. It is also started at boot, to put the old version
+# back if the machine went down in the middle of an update; otherwise it
+# finds nothing to do.
+ConditionPathExists=/var/lib/airtime-helper/state.json
+After=local-fs.target network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/airtime
+ExecStart=/usr/lib/airtime/airtime-helper apply
+# Never cut it off half-way.
+TimeoutStartSec=infinity
+TimeoutStopSec=15min
+KillMode=process
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

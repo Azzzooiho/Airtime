@@ -1,0 +1,13 @@
+{
+  "label": "What are you looking for?",
+  "placeholder": "For example: password",
+  "none": "Nothing found. Try another word.",
+  "setting": "Settings: {{name}}",
+  "measure": "film upload video height",
+  "reach": "wall touch height",
+  "words_account": "password login two-step security sign out",
+  "words_device": "theme dark light phone address tailscale install app connection",
+  "words_storage": "disk space export csv json download backup",
+  "words_activity": "log history undo",
+  "words_about": "update version licence pain medical"
+}

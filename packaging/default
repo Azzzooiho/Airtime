@@ -1,0 +1,6 @@
+# Settings of the Airtime service. After a change, type:
+#   sudo systemctl restart airtime
+#
+# Where Airtime listens. Keep 127.0.0.1: other devices come in through
+# Tailscale (sudo airtime-connect), which adds encryption.
+#AIRTIME_LISTEN=127.0.0.1:8460

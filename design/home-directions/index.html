@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airtime home screens</title>
+<meta name="claude:search" content="Three working home-screen designs for Airtime, a jump coaching app. Switch between an open sky, a bold court poster and a motion-study look, each with a jump drawn at true scale beside a door, a volleyball net and a basketball rim. App mock-up, visual directions, design comparison.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-x:clip;font:16px/1.5 system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+h1,h2,p{margin:0}svg{display:block;overflow:visible}
+#pick{display:flex;gap:4px;align-items:center;padding:6px max(12px,2vw);background:light-dark(#fff,#111);color:light-dark(#111,#fff);font:500 15px/1.2 system-ui,sans-serif;position:relative;z-index:5}
+#pick button{padding:0 14px;border-radius:8px}
+#pick [aria-pressed=true]{background:light-dark(#111,#fff);color:light-dark(#fff,#111)}
+#pick #theme{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+.app{display:none;position:relative;overflow:clip;min-height:calc(100vh - 56px)}
+.app.on{display:grid}
+.feel{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.why{display:none;margin-top:12px}.why.on{display:block}
+nav{display:flex;justify-content:space-between;position:sticky;bottom:0;z-index:4!important}
+nav button{flex:1;padding:8px 0;font-size:13px;display:grid;justify-items:center;gap:3px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{font-weight:600}nav [aria-current] svg{stroke-width:3}
+.num sup{font-size:.3em;vertical-align:top;position:relative;top:.35em;margin-left:.12em}
+.jump{transform-box:view-box}
+.go .jump{animation:hop 1.1s cubic-bezier(.3,0,.7,1)}
+@keyframes hop{0%{transform:translateY(var(--h))}50%,60%{transform:none}100%{transform:none}}
+.go .g{animation:g .9s both}@keyframes g{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.go .jump,.go .g{animation:none}}
+
+/* A: open sky */
+#a{--ink:light-dark(#10264a,#eef3ff);--sun:light-dark(#ff7a4d,#ffd9a0);--card:light-dark(#fffaf4,#17224a);--btn:light-dark(#10264a,#ffd9a0);--bt:light-dark(#fff,#14204a);
+font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:linear-gradient(light-dark(#5fb4ee,#0a1033),light-dark(#a9d9f5,#1c2b66) 45%,light-dark(#ffe1c4,#4b4a8c) 82%);grid-template-rows:auto 1fr auto auto}
+#a .top{padding:20px 20px 0;z-index:2}#a h1{font-size:clamp(26px,3.4vw,40px);font-weight:500;line-height:1.1;max-width:15em}
+#a .num{font-size:clamp(88px,13vw,190px);font-weight:300;line-height:.95;letter-spacing:-.04em;margin-top:8px}
+#a .num+p{font-size:17px}
+#a .scene{height:min(118vw,500px);align-self:end}
+#a .sheet{background:var(--card);padding:22px 20px 16px;border-radius:28px 28px 0 0;z-index:2;margin-top:-6px}
+#a .sheet h2{font-size:25px;font-weight:500;line-height:1.15}
+#a .main{background:var(--btn);color:var(--bt);border-radius:99px;width:100%;min-height:56px;font-size:19px;font-weight:500;margin-top:14px}
+#a .feel button{border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:99px;padding:0 16px}
+#a [aria-pressed=true]{background:var(--ink);color:var(--card)}
+#a nav{background:var(--card);padding:0 8px 8px;z-index:2}
+@media(min-width:820px){#a{grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,1.15fr)}#a .top{padding:44px 0 0 5vw}#a .scene{grid-area:1/2/3/3;height:calc(100vh - 150px)}#a .sheet{grid-area:2/1/3/2;margin:24px 0 32px 5vw;border-radius:28px;max-width:460px;align-self:end}#a nav{grid-area:3/1/4/3;padding:4px 5vw}}
+
+/* B: court poster */
+#b{--bg:light-dark(#f2542d,#2a0f3d);--ink:light-dark(#1c0b2b,#fff3e6);--two:light-dark(#ffd3e0,#f2542d);--line:light-dark(#fff,#ff9fc0);--btn:light-dark(#1c0b2b,#ffd3e0);--bt:light-dark(#fff,#1c0b2b);
+font-family:Barlow,system-ui,sans-serif;font-weight:500;color:var(--ink);background:var(--bg)}
+#b h1,#b h2,#b .num,#b .main{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;text-transform:none}
+#b .stage{position:relative;height:min(158vw,680px)}
+#b .num{position:absolute;left:12px;top:-.06em;font-size:clamp(190px,56vw,300px);line-height:.9;letter-spacing:-.05em;color:var(--two)}
+#b .num sup{font-size:.14em;letter-spacing:0;top:.8em;color:var(--ink)}
+#b .scene{position:absolute;inset:auto 0 0;height:73%}
+#b .low{background:var(--two);color:light-dark(#1c0b2b,#1c0b2b);padding:22px 20px;z-index:2}
+#b .low h1{font-size:clamp(42px,5vw,68px);line-height:.92}
+#b .main{background:#1c0b2b;color:#fff;width:100%;min-height:62px;font-size:28px;margin-top:16px}
+#b .feel button{background:#fff;color:#1c0b2b;padding:0 16px;font-weight:600}
+#b .feel [aria-pressed=true]{background:#1c0b2b;color:#fff}
+#b nav{background:light-dark(#1c0b2b,#12061c);color:#fff;padding:2px 8px 8px;z-index:2}
+@media(min-width:820px){#b{grid-template:1fr auto/minmax(0,1.5fr) minmax(320px,1fr)}#b .stage{height:calc(100vh - 132px)}#b .num{font-size:min(30vw,46vh);left:3vw}#b .scene{height:80%}#b .scene svg{margin-left:9vw}#b .low{padding:48px 4vw;display:grid;align-content:end}#b nav{grid-column:1/3;padding:4px 5vw}}
+
+/* C: motion study */
+#c{--bg:light-dark(#fff,#0b0b0c);--ink:light-dark(#0b0b0c,#f6f6f4);--hot:light-dark(#d3002f,#ff4d6d);--soft:light-dark(#55565a,#b9babd);
+font-family:"Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);grid-template-rows:auto auto 1fr auto}
+#c .top{padding:20px 20px 0;display:flex;justify-content:space-between;align-items:end;gap:16px}
+#c h1{font-size:clamp(26px,3vw,38px);font-weight:500;line-height:1.08;max-width:12em}
+#c .num{font-size:clamp(64px,9vw,128px);line-height:.85;font-weight:400;letter-spacing:-.05em;color:var(--hot);white-space:nowrap;flex:none}
+#c .scene{height:min(92vw,440px);margin-top:16px}
+#c .low{padding:22px 20px;display:grid;gap:20px;border-top:2px solid var(--ink)}
+#c .low h2{font-size:21px;font-weight:600;line-height:1.2}
+#c .main{background:var(--hot);color:light-dark(#fff,#0b0b0c);min-height:56px;width:100%;font-size:18px;font-weight:600;margin-top:14px}
+#c .feel button{border-bottom:2px solid var(--soft);padding:0 10px}
+#c .feel [aria-pressed=true]{border-color:var(--hot);border-bottom-width:5px;font-weight:600}
+#c nav{background:var(--bg);border-top:1px solid var(--soft);padding:0 8px 8px}
+@media(min-width:820px){#c .top{padding:32px 5vw 0}#c .scene{height:52vh}#c .low{grid-template-columns:1.2fr 1fr;padding:28px 5vw;gap:6vw}#c nav{padding:4px 5vw}}
+.note{font-size:14px;margin-top:14px;opacity:.85}
+</style>
+</head>
+<body>
+<div id="pick" role="group" aria-label="Choose a design">
+<button data-d="a" aria-pressed="true">A Sky</button><button data-d="b" aria-pressed="false">B Court</button><button data-d="c" aria-pressed="false">C Motion</button><button id="theme">Dark</button></div>
+
+<main id="a" class="app on"><div class="top"><h1>42 cm of air between you and the rim</h1><p class="num">38<sup>cm</sup></p><p>Best standing jump, give or take 1 cm</p></div><div class="scene"></div><section class="sheet"></section><nav></nav></main>
+<main id="b" class="app"><div class="stage"><p class="num">38<sup>cm ± 1</sup></p><div class="scene"></div></div><section class="low"></section><nav></nav></main>
+<main id="c" class="app"><div class="top"><div><h1>0.56 seconds off the ground</h1><p>Give or take 1 cm of height</p></div><p class="num">38<sup>cm</sup></p></div><div class="scene"></div><section class="low"></section><nav></nav></main>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// All drawings use centimetres. y points up; Y() flips it for SVG.
+const TOP=335,Y=y=>TOP-y,JUMP=38,REACH=225,NET=243,RIM=305,DOOR=203;
+const P={ // joints: head, shoulder, elbows, hands, hip, knees, ankles, toes (1 = lead side)
+ crouch:{h:[14,118],s:[4,99],e1:[-20,84],w1:[-42,96],e2:[-16,80],w2:[-36,88],p:[-20,56],k1:[10,42],a1:[-6,8],t1:[14,2],k2:[4,41],a2:[-12,8],t2:[8,2]},
+ off:{h:[5,164],s:[0,144],e1:[16,168],w1:[24,196],e2:[18,152],w2:[34,174],p:[-2,94],k1:[3,53],a1:[-3,15],t1:[8,1],k2:[-2,53],a2:[-9,15],t2:[2,1]},
+ top:{h:[4,162],s:[-1,143],e1:[9,184],w1:[15,217],e2:[-22,124],w2:[-12,98],p:[-5,93],k1:[12,56],a1:[0,18],t1:[9,2],k2:[-13,54],a2:[-38,30],t2:[-49,22]},
+ land:{h:[12,140],s:[4,121],e1:[26,108],w1:[46,120],e2:[22,102],w2:[42,108],p:[-12,76],k1:[10,46],a1:[-4,8],t1:[15,2],k2:[4,46],a2:[-10,8],t2:[9,2]}};
+const mix=(a,b,k)=>Object.fromEntries(Object.keys(a).map(j=>[j,a[j].map((v,i)=>v+(b[j][i]-v)*k)]));
+const limb=(p,q,r,s)=>{const[x,y]=p,[u,v]=q,d=Math.hypot(u-x,v-y)||1,n=-(v-y)/d,m=(u-x)/d,f=a=>a.toFixed(1);
+ return`M${f(x+n*r)} ${f(Y(y+m*r))}L${f(u+n*s)} ${f(Y(v+m*s))}A${s} ${s} 0 0 1 ${f(u-n*s)} ${f(Y(v-m*s))}L${f(x-n*r)} ${f(Y(y-m*r))}A${r} ${r} 0 0 1 ${f(x+n*r)} ${f(Y(y+m*r))}Z`};
+const fig=(p,c)=>{const g=(d,f)=>`<path d="${d}" fill="${f}"/>`,mid=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+ const leg=(n,s)=>g(limb(p.p,p['k'+n],9,6.5)+limb(p['k'+n],p['a'+n],6.5,3.8),s)+g(limb(p.p,mid(p.p,p['k'+n],.72),10.5,9.5),n==1?c.short:c.short2)+g(limb(p['a'+n],p['t'+n],4.6,3),c.shoe);
+ const arm=(n,s)=>g(limb(p.s,p['e'+n],5.4,4)+limb(p['e'+n],p['w'+n],4,3)+limb(p['w'+n],mid(p['e'+n],p['w'+n],1.16),3.4,2.2),s)+g(limb(p.s,mid(p.s,p['e'+n],.42),6.6,6),n==1?c.shirt:c.shirt2);
+ return arm(2,c.skin2)+leg(2,c.skin2)+leg(1,c.skin)+g(limb(p.s,p.p,12.5,10),c.shirt)+g(limb(mid(p.s,p.h,.3),p.h,4.5,4.5),c.skin)+
+ `<ellipse cx="${p.h[0]}" cy="${Y(p.h[1])}" rx="9" ry="11" fill="${c.skin}"/><path d="M${p.h[0]-9.6} ${Y(p.h[1]-3)}c-3-13 6-17 12-15 6 1 8 5 7 9-6-1-10 0-12 4-1 3-4 4-7 2Z" fill="${c.hair}"/>`+arm(1,c.skin)};
+const T=(x,y,s,a='',size=10)=>`<text x="${x}" y="${Y(y)}" font-size="${size}" ${a}>${s}</text>`;
+const mesh=(x1,x2,c,o)=>{let s='';for(let x=x1;x<=x2;x+=10)s+=`M${x} ${Y(NET)}V${Y(NET-100)}`;for(let y=0;y<=100;y+=10)s+=`M${x1} ${Y(NET-y)}H${x2}`;return`<path d="${s}" stroke="${c}" stroke-width=".7" opacity="${o}" fill="none"/>`};
+const hoop=(c,rim,net)=>`<path d="M262 ${Y(0)}V${Y(300)}h-9" stroke="${c}" stroke-width="7" fill="none"/><path d="M251 ${Y(290)}v-45" stroke="${c}" stroke-width="5"/><path d="M206 ${Y(RIM-2)}l7 40M218 ${Y(RIM-2)}l2 40M230 ${Y(RIM-2)}l-2 40M242 ${Y(RIM-2)}l-7 40M208 ${Y(292)}h32M210 ${Y(280)}h28" stroke="${net}" stroke-width="1.2" fill="none"/><path d="M204 ${Y(RIM-1.5)}H250" stroke="${rim}" stroke-width="4" stroke-linecap="round"/>`;
+const chair=(f,g)=>`<path d="M104 ${Y(0)}V${Y(88)}M136 ${Y(0)}V${Y(43)}" stroke="${f}" stroke-width="4" stroke-linecap="round"/><path d="M102 ${Y(43)}h37" stroke="${f}" stroke-width="5" stroke-linecap="round"/><path d="M104 ${Y(62)}v-24" stroke="${g}" stroke-width="7" stroke-linecap="round"/>`;
+const marks=(c,hot)=>`<path d="M60 ${Y(JUMP+REACH)}H196" stroke="${hot}" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M181 ${Y(JUMP+REACH+4)}V${Y(RIM-3)}m-4 5l4-5l4 5" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+const svg=(s,v='0 0 280 '+(TOP+12))=>`<svg viewBox="${v}" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your best touch, 2.63 metres, drawn to scale beside a door of 2.03, a volleyball net of 2.43 and a basketball rim of 3.05 metres">${s}</svg>`;
+const wide=(y,h,f)=>`<rect x="-1500" y="${Y(y)}" width="3300" height="${h}" fill="${f}"/>`;
+const ld=(a,b)=>`light-dark(${a},${b})`,st=o=>o; 
+
+$('#a .scene').innerHTML=svg(`
+<circle cx="222" cy="${Y(150)}" r="62" style="fill:${ld('#fff3d6','#ffe9c4')}" opacity=".9"/>
+<path d="M-1500 ${Y(60)}C-700 ${Y(120)} -300 ${Y(40)} -60 ${Y(86)}S140 ${Y(60)} 260 ${Y(92)} 700 ${Y(50)} 1800 ${Y(100)}V${Y(-20)}H-1500Z" style="fill:${ld('#f3b9a5','#39417f')}"/>
+<path d="M-1500 ${Y(30)}C-500 ${Y(66)} -160 ${Y(20)} 40 ${Y(46)}S330 ${Y(24)} 1800 ${Y(56)}V${Y(-20)}H-1500Z" style="fill:${ld('#e58f86','#2a3270')}"/>
+${wide(0,900,ld('#c96a6a','#1a2152'))}
+<g><rect x="6" y="${Y(DOOR+5)}" width="82" height="${DOOR+5}" style="fill:${ld('#fffaf4','#c9d0f5')}"/><rect x="11" y="${Y(DOOR)}" width="72" height="${DOOR}" style="fill:${ld('#2f6fa8','#4d63b8')}"/><path d="M20 ${Y(188)}h54v70h-54zM20 ${Y(104)}h54v84h-54z" style="fill:${ld('#285f92','#4156a5')}"/><circle cx="76" cy="${Y(100)}" r="3" style="fill:${ld('#ffd9a0','#ffd9a0')}"/></g>
+<g style="fill:#fff" text-anchor="middle">${T(47,150,'Door')}${T(47,138,'2.03 m')}</g>
+${mesh(98,1500,'#fff',.55)}<path d="M98 ${Y(NET-2.5)}H1500" stroke="#fff" stroke-width="6"/><path d="M97 ${Y(0)}V${Y(250)}" stroke-width="5" style="stroke:${ld('#10264a','#c9d0f5')}"/>
+${hoop('var(--ink)','var(--sun)','#fff')}${chair('var(--ink)','var(--sun)')}
+<g fill="currentColor">${T(104,249,'Net 2.43 m')}${T(196,311,'Rim 3.05 m','text-anchor="end"')}${T(174,281,'42 cm','text-anchor="end" font-weight="600"',14)}${T(58,268,'Your best touch 2.63 m','font-weight="600"')}</g>
+${marks('currentColor','var(--ink)')}
+<ellipse cx="166" cy="${Y(-4)}" rx="34" ry="3.5" opacity=".28"/>
+<g class="jump" style="--h:${JUMP}px"><g transform="translate(166 ${-JUMP})">${fig(P.top,{skin:'#a8623f',skin2:'#8a4c30',shirt:ld('#ff7a4d','#ff8e62'),shirt2:'#d65a32',short:ld('#10264a','#0d1540'),short2:'#0a1836',shoe:'#fffaf4',hair:'#2a1712'})}</g></g>`);
+
+$('#b .scene').innerHTML=svg(`
+<circle cx="150" cy="${Y(0)}" r="180" fill="none" stroke="var(--line)" stroke-width="4"/>
+${wide(0,900,'var(--two)')}<path d="M-1500 ${Y(0)}H1800" stroke="var(--line)" stroke-width="5"/>
+<rect x="8" y="${Y(DOOR)}" width="76" height="${DOOR}" style="fill:${ld('#1c0b2b','#ffd3e0')}"/><circle cx="76" cy="${Y(100)}" r="3.4" fill="#f2542d"/>
+<g style="fill:${ld('#fff','#1c0b2b')}" text-anchor="middle" font-weight="600">${T(46,150,'Door','',11)}${T(46,137,'2.03 m','',11)}</g>
+${mesh(98,1500,'var(--line)',.8)}<path d="M98 ${Y(NET-4)}H1500" stroke="var(--line)" stroke-width="8"/><path d="M98 ${Y(0)}V${Y(250)}" stroke="var(--ink)" stroke-width="7"/>
+${hoop('var(--ink)',ld('#fff','#fff'),'var(--line)').replace(/stroke="light-dark\(#fff,#fff\)"/,'stroke="#fff"')}${chair('var(--ink)','var(--ink)')}
+<g fill="currentColor" font-weight="600">${T(106,249,'Net 2.43 m')}${T(198,312,'Rim 3.05 m','text-anchor="end"',11)}${T(174,280,'42 cm','text-anchor="end"',17)}${T(56,268,'Your best touch 2.63 m')}</g>
+${marks('currentColor','var(--ink)')}
+<g class="jump" style="--h:${JUMP}px"><g transform="translate(166 ${-JUMP})">${fig(P.top,{skin:ld('#1c0b2b','#fff3e6'),skin2:ld('#3b1b56','#d9c3cf'),shirt:'#fff',shirt2:'#e6d5dd',short:ld('#ffd3e0','#f2542d'),short2:ld('#e9a9bd','#c23c1a'),shoe:'#fff',hair:ld('#1c0b2b','#6b3b8a')})}</g></g>`.replace(/fill="(light-dark\([^"]*\))"/g,'style="fill:$1"'));
+
+{// seven moments of one jump; spacing in time is even in the air, so height follows the real curve
+const steps=[['crouch',null,0,0],['off',null,0,0],['off','top',.5,.5],['top',null,0,1],['top','off',.6,.5],['off',null,0,0],['land',null,0,0]];
+let s='';steps.forEach(([a,b,k,h],i)=>{const x=-116+i*78,p=b?mix(P[a],P[b],k):P[a],y=h==.5?JUMP*.75:h*JUMP,on=i==3,c=on?'var(--hot)':'var(--ink)',o=on?1:[.28,.42,.62,1,.62,.42,.28][i];
+s+=`<g class="g" style="animation-delay:${i*90}ms" transform="translate(${x} ${-y})"><g opacity="${o}">${fig(p,{skin:c,skin2:c,shirt:c,shirt2:c,short:c,short2:c,shoe:c,hair:c})}</g></g>`});
+const X=i=>-116+i*78;
+$('#c .scene').innerHTML=svg(`<path d="M-1500 ${Y(0)}H1800" stroke="var(--ink)" stroke-width="2"/>
+<path d="M-1500 ${Y(NET)}H1800M-1500 ${Y(RIM)}H1800" stroke="var(--soft)" stroke-width="1"/><path d="M-1500 ${Y(263)}H1800" stroke="var(--hot)" stroke-width="1.6"/>
+<path d="M-1500 ${Y(DOOR)}H1800" stroke="var(--soft)" stroke-width="1" stroke-dasharray="2 4"/>
+${s}<path d="M${X(1)} ${Y(-6)}v8M${X(5)} ${Y(-6)}v8M${X(1)} ${Y(-3)}H${X(5)}" stroke="var(--hot)" stroke-width="2" fill="none"/>
+<g fill="var(--ink)" class="lab">${T(-76,309,'Basketball rim 3.05 m','',12)}${T(-76,247,'Volleyball net 2.43 m','',12)}${T(-76,207,'Door 2.03 m','',12)}</g><g fill="var(--hot)" font-weight="600">${T(-76,267,'Your best touch 2.63 m','',12)}${T(306,280,'42 cm to the rim','text-anchor="end"',12)}</g>`,'-80 0 390 '+(TOP+12))}
+
+const task=t=>`<div><${t}>Strength and soft landings, 28 minutes</${t}><p style="margin-top:8px">No hard jumps today. You jumped yesterday, and your legs need three days between hard sessions.</p><button class="main">Start session</button></div>
+<div style="margin-top:18px"><p id="q">How do your legs feel?</p><div class="feel" role="group" aria-label="How do your legs feel?">${['Fresh','A bit sore','Very sore','Pain'].map(x=>`<button aria-pressed="false">${x}</button>`).join('')}</div><p class="why" role="status"></p><p class="note">Sample numbers, not your results</p></div>`;
+$('#a .sheet').innerHTML=task('h2');$('#b .low').innerHTML=task('h1');$('#c .low').innerHTML=task('h2');
+const I={Today:'M4 11l8-7 8 7v9H4z',Progress:'M4 19l5-6 4 3 7-10',Measure:'M8 3v18M8 5h8M8 10h5M8 15h8M8 20h5',Plan:'M4 6h16v14H4zM4 11h16M9 3v5M15 3v5',Coach:'M4 5h16v11H11l-5 4v-4H4z',Settings:'M4 8h9M17 8h3M4 16h3M11 16h9M15 5v6M9 13v6'};
+$$('nav').forEach(n=>{n.setAttribute('aria-label','Pages');n.innerHTML=Object.keys(I).map((k,i)=>`<button ${i?'':'aria-current="page"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>${k}</button>`).join('')});
+const say={'Fresh':'Good. Today stays as planned.','A bit sore':'Noted. Today stays as planned, with a longer warm-up.','Very sore':'Then make it easier: one set less of everything.','Pain':'No jumping today. The app would now ask where it hurts and how strong it is.'};
+$$('.feel button').forEach(b=>b.onclick=()=>{const f=b.parentNode;$$('button',f).forEach(x=>x.setAttribute('aria-pressed',x==b));const w=f.nextElementSibling;w.textContent=say[b.textContent];w.classList.add('on')});
+const show=d=>{if(!/^[abc]$/.test(d))d='a';$$('.app').forEach(x=>{x.classList.toggle('on',x.id==d);x.classList.remove('go')});$$('#pick [data-d]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d==d));void $('#'+d).offsetWidth;$('#'+d).classList.add('go')};
+const fromHash=()=>show(location.hash.slice(1).replace('direction-',''));
+$$('#pick [data-d]').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#direction-'+b.dataset.d);show(b.dataset.d)});
+addEventListener('hashchange',fromHash);fromHash();
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches},th=$('#theme'),lab=()=>th.textContent=dark()?'Show light':'Show dark';
+th.onclick=()=>{document.documentElement.dataset.theme=dark()?'light':'dark';lab()};lab();
+}
+</script>
+</body>
+</html>

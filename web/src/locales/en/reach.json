@@ -1,0 +1,20 @@
+{
+  "title": "Reach test",
+  "intro": "Highest touch minus standing reach. All you need is a wall, some chalk and a tape measure.",
+  "back": "Back to Measure",
+  "noWall": "Never run and jump at a wall.",
+  "noWallText": "With a run-up, touch something you can pass under safely: a net, a rim or a hanging marker. The wall is only for your standing reach.",
+  "standing": "Standing reach in cm",
+  "standingHint": "Flat feet, one arm stretched up as far as it goes",
+  "touch": "Highest touch in cm",
+  "touchHint_hips": "Keep your hands on your hips until you leave the floor, then touch the wall",
+  "touchHint_arms": "From standing, with an arm swing",
+  "touchHint_approach": "With a run-up, on a net, a rim or a hanging marker",
+  "result": "That is a jump of {{cm}} cm, give or take 2 cm.",
+  "save": "Save this test",
+  "howTitle": "How to test",
+  "how_1": "Warm up for a few minutes, then make some easy jumps.",
+  "how_2": "Stand sideways to the wall with flat feet. Mark how high you reach, and measure it from the floor.",
+  "how_3": "Jump three times with a minute of rest between, and mark your highest touch. Stop if anything hurts.",
+  "how_4": "Measure the highest mark from the floor. Use the same shoes and the same spot next time."
+}

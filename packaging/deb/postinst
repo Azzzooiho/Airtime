@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+set -e
+
+if [ "$1" = "configure" ]; then
+    install -d -m 0700 /var/lib/airtime
+    getent group airtime >/dev/null || addgroup --quiet --system airtime
+    getent passwd airtime >/dev/null || adduser --quiet --system --ingroup airtime --home /var/lib/airtime \
+        --no-create-home --shell /usr/sbin/nologin --gecos "Airtime" airtime
+    install -d -o airtime -g airtime -m 0700 /var/lib/airtime
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null || true
+        systemctl enable airtime.service airtime-helper.socket airtime-update.service >/dev/null 2>&1 || true
+        # The helper starts again by itself on the next request. The update
+        # unit is never touched here: it may be what is installing this.
+        systemctl stop airtime-helper.service >/dev/null 2>&1 || true
+        systemctl restart airtime-helper.socket || true
+        systemctl restart airtime.service || true
+    fi
+fi
+
+exit 0

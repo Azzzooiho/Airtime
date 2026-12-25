@@ -1,0 +1,14 @@
+/airtime
+/bin/
+/dist/
+/data/
+/web/dist/*
+!/web/dist/.gitkeep
+node_modules/
+*.db
+*.db-*
+# Never commit videos: they are private.
+*.mp4
+*.mov
+*.mkv
+*.webm

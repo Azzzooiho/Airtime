@@ -1,0 +1,48 @@
+[Unit]
+Description=Airtime jumping coach
+Documentation=https://github.com/Azzzooiho/Airtime
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=airtime
+Group=airtime
+# AIRTIME_LISTEN can be changed there.
+EnvironmentFile=-/etc/default/airtime
+ExecStart=/usr/bin/airtime serve
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+# Other programs on this machine, such as game servers, go first.
+Nice=5
+CPUWeight=30
+IOWeight=30
+
+# No rights beyond its own folder. Uploaded videos are read by FFmpeg inside
+# this same cage.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/airtime
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
