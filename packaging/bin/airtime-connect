@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Gives Airtime a private https:// address through Tailscale.
+#   sudo airtime-connect         turn it on, and show the address
+#   sudo airtime-connect --off   turn it off
+#   sudo airtime-connect --show  only show the address, if there is one
+set -euo pipefail
+
+die() { printf '\n%s\n' "$@" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "This needs administrator rights. Type: sudo airtime-connect"
+# shellcheck disable=SC1091
+[ ! -r /etc/default/airtime ] || . /etc/default/airtime
+listen="${AIRTIME_LISTEN:-127.0.0.1:8460}"
+port="${listen##*:}"
+target="http://127.0.0.1:$port"
+mode="${1:-on}"
+
+# address: this machine's https:// address for Airtime.
+address() {
+  local name
+  name="$(tailscale status --json --peers=false | sed -n 's/.*"DNSName": *"\([^"]*[^".]\)\.*".*/\1/p' | head -n1)"
+  [ -n "$name" ] && echo "https://$name:$port"
+}
+served() { tailscale serve status --json 2>/dev/null || true; }
+# ours: Tailscale passes our port on to Airtime.
+ours() { grep -Fq "\"$target\"" <<<"$(served)"; }
+
+if ! command -v tailscale >/dev/null; then
+  [ "$mode" = on ] || exit 0
+  die "Tailscale is not installed on this machine, so there is no private address yet." \
+    "Install it with these two commands, then type sudo airtime-connect again:" \
+    "  curl -fsSL https://tailscale.com/install.sh | sh" \
+    "  sudo tailscale up"
+fi
+
+case "$mode" in
+  --off)
+    ! ours || tailscale serve --yes --https="$port" off
+    echo "The private address is off. Airtime itself still runs."
+    exit 0 ;;
+  --show)
+    if ours; then address; fi
+    exit 0 ;;
+  on) ;;
+  *) die "Unknown option $mode. Use --off, --show, or nothing." ;;
+esac
+
+grep -q '"BackendState": *"Running"' <<<"$(tailscale status --json --peers=false 2>/dev/null || true)" ||
+  die "Tailscale is installed but not connected." "Type: sudo tailscale up" "Then type sudo airtime-connect again."
+
+if ! ours; then
+  if grep -Eq "\"[^\"]*:$port\"|\"$port\":" <<<"$(served)"; then
+    die "Tailscale already uses port $port for something else, so nothing was changed." \
+      "To see what: tailscale serve status"
+  fi
+  echo "Asking Tailscale for a private address. Only devices in your own Tailscale network can open it."
+  echo "Good to know: the machine's name, $(address | cut -d/ -f3 | cut -d: -f1), goes on a public list of certificates. Your data does not."
+  echo "If a link appears below, open it, turn on HTTPS there, and wait."
+  tailscale serve --yes --bg --https="$port" "$target" >/dev/null ||
+    die "Tailscale refused. Its message is just above this line."
+fi
+printf '\nOpen this address on your phone or computer. Tailscale must be on there too.\n\n    %s\n\n' "$(address)"

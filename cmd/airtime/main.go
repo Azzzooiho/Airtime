@@ -38,6 +38,20 @@ func main() {
 	}
 }
 
+// dropRoot continues as the owner of the data folder when an administrator runs
+// a command with sudo. Files made by root would lock the service out.
+func dropRoot(dir string) error {
+	st, err := os.Stat(dir)
+	if err != nil || os.Geteuid() != 0 {
+		return nil
+	}
+	own, ok := st.Sys().(*syscall.Stat_t)
+	if !ok || own.Uid == 0 {
+		return nil
+	}
+	return errors.Join(syscall.Setgroups(nil), syscall.Setgid(int(own.Gid)), syscall.Setuid(int(own.Uid)))
+}
+
 func run() error {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	dir := env("AIRTIME_DATA", "/var/lib/"+brand.Slug)
@@ -63,6 +77,9 @@ func run() error {
 		return err
 	default:
 		return fmt.Errorf("unknown command %q; use serve, setup-code, reset-password or version", cmd)
+	}
+	if err := dropRoot(dir); err != nil {
+		return err
 	}
 	d, err := db.Open(ctx, filepath.Join(dir, "db", brand.Slug+".db"), log)
 	if err != nil {

@@ -1,0 +1,38 @@
+[Unit]
+Description=Airtime helper (jobs that need root)
+Documentation=https://github.com/azzzooiho/airtime
+Requires=airtime-helper.socket
+After=airtime-helper.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/airtime/airtime-helper serve
+StateDirectory=airtime-helper
+StateDirectoryMode=0700
+UMask=0077
+
+# It runs as root but can do little: no network, no capabilities beyond
+# reading the app's files, and only its own folder is writable. The
+# update itself runs in airtime-update.service.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

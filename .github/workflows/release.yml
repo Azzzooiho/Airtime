@@ -1,0 +1,113 @@
+name: Release
+
+# To publish: on GitHub, Actions -> Release -> Run workflow, type the version
+# (for example 0.1.0) and press the button. docs/releasing.md explains it.
+#
+# The package is signed with the minisign key in the repository secret
+# MINISIGN_SECRET_KEY. Airtime installs only releases signed with it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, without the v (for example 0.1.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          INPUT: ${{ inputs.version }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Choose the branch main, then run it again."; exit 1; }
+          v="${INPUT#v}"
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::$v is not a version. Type it like 0.1.0."; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then echo "::error::Version $v exists already. Take the next number."; exit 1; fi
+          [ -n "$(sed -n 2p internal/release/signing.pub)" ] || { echo "::error::There is no public signing key yet. See docs/releasing.md."; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $v. Ask Claude to prepare the release."; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
+      - run: npm --prefix web ci
+      - run: PATH="$(go env GOPATH)/bin:$PATH" make web licences build deb VERSION="$VERSION"
+      - run: ./bin/airtime version | grep -F "$VERSION"
+      - run: cd dist && sha256sum airtime_*.deb > checksums.txt && cat checksums.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            dist/*.deb
+            dist/checksums.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  # Its own job, so that no build tool or npm package ever runs on a machine
+  # that has the signing key or may write to the repository.
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+      - name: Sign
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          [ -n "$MINISIGN_SECRET_KEY" ] || { echo "::error::The secret MINISIGN_SECRET_KEY is missing. See docs/releasing.md."; exit 1; }
+          (cd dist && sha256sum -c checksums.txt)
+          sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key"
+          # The signed comment names the version, so an old release cannot be
+          # passed off as a new one.
+          minisign -S -s "$key" -m dist/checksums.txt -t "airtime $VERSION" </dev/null
+          # With the first key in the file: the one that installed apps know.
+          got="$(minisign -V -Q -p internal/release/signing.pub -m dist/checksums.txt)"
+          [ "$got" = "airtime $VERSION" ]
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '/^## \[/ { if (f) exit; if (index($0, "## [" v "]") == 1) { f = 1; next } } f' CHANGELOG.md > notes.md
+          args=(--title "Airtime $VERSION" --target "$GITHUB_SHA" --notes-file notes.md)
+          case "$VERSION" in *-*) args+=(--prerelease) ;; esac
+          gh release create "v$VERSION" dist/*.deb dist/checksums.txt dist/checksums.txt.minisig "${args[@]}"

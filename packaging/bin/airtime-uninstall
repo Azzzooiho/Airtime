@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Removes Airtime.
+#   sudo airtime-uninstall                 keeps your jumps and videos
+#   sudo airtime-uninstall --delete-data   deletes them too, for good
+set -euo pipefail
+
+main() {
+  [ "$(id -u)" -eq 0 ] || { echo "This needs administrator rights. Type: sudo airtime-uninstall" >&2; exit 1; }
+  local delete=0
+  case "${1:-}" in
+    "") ;;
+    --delete-data) delete=1 ;;
+    *) echo "Unknown option $1. Use --delete-data, or nothing." >&2; exit 1 ;;
+  esac
+  if [ "$delete" = 1 ]; then
+    echo "This deletes your account, all jumps and all videos ($(du -sh /var/lib/airtime 2>/dev/null | cut -f1)). There is no way back."
+    local answer=""
+    read -r -p "Type airtime to delete everything: " answer
+    [ "$answer" = airtime ] || { echo "Nothing was changed."; exit 1; }
+  fi
+  DEBIAN_FRONTEND=noninteractive apt-get purge -y airtime </dev/null >/dev/null
+  if [ "$delete" = 1 ]; then
+    rm -rf /var/lib/airtime
+    ! getent passwd airtime >/dev/null || deluser --quiet --system airtime >/dev/null || true
+    echo "Airtime and all its data are gone."
+  else
+    echo "Airtime is gone. Your jumps and videos are still in /var/lib/airtime; install Airtime again to use them."
+  fi
+  exit 0
+}
+main "$@"

@@ -1,0 +1,35 @@
+# Debian package, built by `make deb`.
+name: airtime
+arch: amd64
+platform: linux
+version: ${AIRTIME_VERSION}
+version_schema: semver
+section: web
+priority: optional
+maintainer: Airtime contributors <https://github.com/Azzzooiho/Airtime>
+description: |
+  Self-hosted jumping coach.
+  Measures jumps from slow-motion phone video and keeps an honest history,
+  on your own machine.
+homepage: https://github.com/Azzzooiho/Airtime
+license: AGPL-3.0-or-later
+depends:
+  - adduser
+  - ca-certificates
+  - ffmpeg
+contents:
+  - {src: ./bin/airtime, dst: /usr/bin/airtime, file_info: {mode: 0755}}
+  - {src: ./bin/airtime-helper, dst: /usr/lib/airtime/airtime-helper, file_info: {mode: 0755}}
+  - {src: ./packaging/bin/airtime-connect, dst: /usr/bin/airtime-connect, file_info: {mode: 0755}}
+  - {src: ./packaging/bin/airtime-uninstall, dst: /usr/bin/airtime-uninstall, file_info: {mode: 0755}}
+  - {src: ./packaging/systemd/airtime.service, dst: /usr/lib/systemd/system/airtime.service, file_info: {mode: 0644}}
+  - {src: ./packaging/systemd/airtime-helper.socket, dst: /usr/lib/systemd/system/airtime-helper.socket, file_info: {mode: 0644}}
+  - {src: ./packaging/systemd/airtime-helper.service, dst: /usr/lib/systemd/system/airtime-helper.service, file_info: {mode: 0644}}
+  - {src: ./packaging/systemd/airtime-update.service, dst: /usr/lib/systemd/system/airtime-update.service, file_info: {mode: 0644}}
+  - {src: ./packaging/default, dst: /etc/default/airtime, type: config|noreplace, file_info: {mode: 0644}}
+  - {src: ./LICENSE, dst: /usr/share/doc/airtime/copyright, file_info: {mode: 0644}}
+  - {src: ./dist/third-party.txt, dst: /usr/share/doc/airtime/third-party.txt, file_info: {mode: 0644}}
+scripts:
+  postinstall: ./packaging/deb/postinst
+  preremove: ./packaging/deb/prerm
+  postremove: ./packaging/deb/postrm

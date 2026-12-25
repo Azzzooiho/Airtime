@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+set -e
+
+case "$1" in
+    remove)
+        [ ! -d /run/systemd/system ] || systemctl daemon-reload >/dev/null || true
+        ;;
+    purge)
+        rm -f /etc/default/airtime
+        # Holds only the last update's package and result.
+        rm -rf /var/lib/airtime-helper
+        ;;
+esac
+if [ "$1" != upgrade ] && [ -d /var/lib/airtime/db ]; then
+    echo "airtime: your jumps and videos are still in /var/lib/airtime." >&2
+fi
+
+exit 0

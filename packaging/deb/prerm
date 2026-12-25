@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+set -e
+
+if [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
+    airtime-connect --off >/dev/null 2>&1 || true
+    systemctl stop airtime.service airtime-helper.socket airtime-helper.service >/dev/null 2>&1 || true
+    systemctl disable airtime.service airtime-helper.socket airtime-update.service >/dev/null 2>&1 || true
+fi
+
+exit 0
