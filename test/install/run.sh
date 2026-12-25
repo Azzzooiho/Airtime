@@ -99,7 +99,7 @@ in_c systemctl is-enabled -q airtime.service || die "does not start with the mac
 ok "clean install of 0.9.0, with a setup code"
 
 api="http://127.0.0.1:8460/api"
-sh_c "curl -fsS -c /jar -d '{\"code\":\"$code\",\"name\":\"tester\",\"password\":\"three random words\"}' $api/setup >/dev/null
+sh_c "curl -fsS -c /jar -d '{\"code\":\"$code\",\"username\":\"tester\",\"password\":\"three random words\"}' $api/setup >/dev/null
 curl -fsS -b /jar $api/status | jq -r .csrf > /csrf"
 post() { sh_c "curl -sS -b /jar -H \"X-CSRF-Token: \$(cat /csrf)\" -X POST -d '${2:-{\}}' $api/$1"; }
 get() { sh_c "curl -fsS -b /jar $api/$1" 2>/dev/null || true; }
@@ -189,7 +189,7 @@ ok "recovers from a power cut during an update"
 
 docker exec -i "$name" airtime reset-password <<<"four other random words" | grep -q "Sign in as tester" || die "reset-password"
 [ -z "$(in_c find /var/lib/airtime -user root)" ] || die "root owns files: $(in_c find /var/lib/airtime -user root)"
-sh_c "curl -fsS -d '{\"name\":\"tester\",\"password\":\"four other random words\"}' $api/login >/dev/null" || die "new password"
+sh_c "curl -fsS -d '{\"username\":\"tester\",\"password\":\"four other random words\"}' $api/login >/dev/null" || die "new password"
 ok "sudo airtime reset-password works, and leaves no files of the administrator"
 
 in_c airtime-connect --off >/dev/null
@@ -206,7 +206,7 @@ sh_c 'rm -f /usr/local/bin/tailscale; printf "[Socket]\nListenStream=127.0.0.1:8
   cp /etc/systemd/system/site@.service /etc/systemd/system/other@.service; systemctl daemon-reload; systemctl start other.socket'
 out="$(install_sh)" || die "second install: $out"
 grep -q "takes port 8461" <<<"$out" || die "port: $out"
-sh_c "curl -fsS -d '{\"name\":\"tester\",\"password\":\"four other random words\"}' http://127.0.0.1:8461/api/login >/dev/null" || die "the old account is gone"
+sh_c "curl -fsS -d '{\"username\":\"tester\",\"password\":\"four other random words\"}' http://127.0.0.1:8461/api/login >/dev/null" || die "the old account is gone"
 ok "installs next to another program on its port, and finds the old data"
 
 docker exec -i "$name" airtime-uninstall --delete-data <<<"no" >/dev/null 2>&1 && die "deleted without the name"

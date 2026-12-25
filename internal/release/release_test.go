@@ -5,6 +5,7 @@ package release_test
 import (
 	"bytes"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -123,4 +124,29 @@ func FuzzVerify(f *testing.F) {
 			t.Fatal("random signature accepted")
 		}
 	})
+}
+
+// The installer has its own copy of the public keys.
+func TestInstallerHasTheSameKeys(t *testing.T) {
+	b, err := os.ReadFile("../../packaging/install.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^SIGNING_KEYS="(.*)"$`).FindSubmatch(b)
+	if m == nil {
+		t.Fatal("install.sh has no SIGNING_KEYS")
+	}
+	pub, err := os.ReadFile("signing.pub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []string
+	for l := range strings.Lines(string(pub)) {
+		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "untrusted comment:") {
+			want = append(want, l)
+		}
+	}
+	if got := string(m[1]); got != strings.Join(want, " ") {
+		t.Errorf("install.sh trusts %q, signing.pub has %q", got, want)
+	}
 }

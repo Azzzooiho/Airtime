@@ -18,6 +18,7 @@ for (const line of new Set(mods)) {
 }
 parts.push({ name: 'Go standard library', version: sh('go', ['env', 'GOVERSION'])[0], dir: sh('go', ['env', 'GOROOT'])[0] })
 for (const dir of sh('npm', ['ls', '--omit=dev', '--all', '--parseable'], join(root, 'web')).slice(1)) {
+  if (!existsSync(join(dir, 'package.json'))) continue // a marker for the Go tools, not a package
   const p = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
   parts.push({ name: p.name, version: p.version, dir, says: p.license })
 }
