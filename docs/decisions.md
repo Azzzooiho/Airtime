@@ -60,6 +60,9 @@ address only when the machine already uses Tailscale's HTTPS, because the first 
 ## D13. The data stays when Airtime is removed
 Only `airtime-uninstall --delete-data` deletes it, after typing the name.
 
+## D14. The name is Airtime
+It is part of the install and update addresses, so it stays. Confirmed by the owner on 25 December 2026.
+
 ## Outside tools
 
 | Tool | Licence | Use |

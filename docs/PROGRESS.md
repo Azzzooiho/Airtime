@@ -1,7 +1,7 @@
 # Progress
 
-**Status:** Milestone 1, foundations and measuring. Built and tested; waiting for the owner's review, a real clip
-and the signing key.
+**Status:** Milestone 1, foundations and measuring. Built, tested and merged; waiting for a real clip and the
+signing key.
 
 ## Done
 - Research, with gaps listed in `training-sources.md`
@@ -12,7 +12,7 @@ and the signing key.
 - Guides: `getting-started.md`, `releasing.md`
 
 ## Next
-1. The owner makes the signing key and confirms the name Airtime
+1. The owner makes the signing key
 2. A real stopwatch clip and a few jumps from the owner's phone
 3. Release 0.1.0
 4. Before Milestone 2: confirm the "Summary" numbers in `training-sources.md`, then ask approval for the limits
@@ -22,9 +22,10 @@ and the signing key.
 - AGPL-3.0-or-later licence
 - No backup feature; one temporary database copy during updates
 - Visual direction: B, Court (25 December 2026)
+- Merging Milestone 1, and the name Airtime (25 December 2026)
 
 ## Approvals pending
-- End of Milestone 1
+- End of Milestone 1, after a real clip
 - Training limits (before Milestone 2)
 
 ## Known problems
