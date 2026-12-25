@@ -9,6 +9,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -21,8 +22,11 @@ import (
 	"time"
 
 	"github.com/azzzooiho/airtime/internal/auth"
+	"github.com/azzzooiho/airtime/internal/helper"
 	"github.com/azzzooiho/airtime/internal/measure"
+	"github.com/azzzooiho/airtime/internal/updates"
 	"github.com/azzzooiho/airtime/internal/video"
+	"github.com/azzzooiho/airtime/web"
 )
 
 // Server holds everything a request needs.
@@ -32,6 +36,7 @@ type Server struct {
 	Log       *slog.Logger
 	Now       func() time.Time
 	MaxUpload int64 // bytes
+	Web       fs.FS // the built web app
 
 	hasher  *auth.Hasher
 	limiter *auth.LoginLimiter
@@ -39,6 +44,7 @@ type Server struct {
 	box     *auth.Box
 	wake    chan struct{}
 	upload  chan struct{} // one upload at a time
+	updates *updates.Installer
 }
 
 // New prepares a server whose data lives in dir.
@@ -51,11 +57,12 @@ func New(db *sql.DB, dir string, log *slog.Logger) (*Server, error) {
 		return nil, err
 	}
 	s := &Server{
-		DB: db, Dir: dir, Log: log, Now: time.Now, MaxUpload: 1 << 30,
+		DB: db, Dir: dir, Log: log, Now: time.Now, MaxUpload: 1 << 30, Web: web.Dist(),
 		hasher: auth.NewHasher(auth.DefaultParams, 2), limiter: auth.NewLoginLimiter(),
 		setup: auth.SetupToken{Path: filepath.Join(dir, "setup-token")}, box: box,
 		wake: make(chan struct{}, 1), upload: make(chan struct{}, 1),
 	}
+	s.UseUpdates(updates.NewInstaller(updates.New(log), s, helper.NewClient(helper.SocketPath), dir))
 	n, err := s.userCount(context.Background())
 	if err != nil {
 		return nil, err
@@ -94,6 +101,16 @@ func (s *Server) Handler() http.Handler {
 	private("POST /api/two-step/confirm", s.confirmTwoStep)
 	private("POST /api/two-step/off", s.stopTwoStep)
 
+	private("POST /api/password", s.postPassword)
+	private("GET /api/settings", s.getSettings)
+	private("POST /api/settings", s.putSetting)
+	private("POST /api/settings/{id}/undo", s.undoSetting)
+	private("GET /api/activity", s.getActivity)
+	private("GET /api/connection", s.getConnection)
+	private("GET /api/update", s.getUpdate)
+	private("POST /api/update/check", s.checkUpdate)
+	private("POST /api/update/install", s.installUpdate)
+
 	private("GET /api/videos", s.listVideos)
 	private("POST /api/videos", s.postVideo)
 	private("GET /api/videos/{id}", s.getVideo)
@@ -112,12 +129,16 @@ func (s *Server) Handler() http.Handler {
 	private("DELETE /api/reach/{id}", s.deleteReach)
 	private("GET /api/export", s.export)
 	open("/api/", func(http.ResponseWriter, *http.Request) error { return errNotFound })
+	mux.HandleFunc("/", s.pages)
 	return s.guard(mux)
 }
 
 // ours are the networks that may reach the app: this machine, home networks and
 // Tailscale (100.64.0.0/10 and fd7a:115c:a1e0::/48, which is inside fc00::/7).
-var tailscaleNet = netip.MustParsePrefix("100.64.0.0/10")
+var (
+	tailscaleNet  = netip.MustParsePrefix("100.64.0.0/10")
+	tailscaleNet6 = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
+)
 
 func atHome(a netip.Addr) bool {
 	a = a.Unmap().WithZone("")
@@ -166,7 +187,11 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		// UNVERIFIED name; the address check below does not depend on it.
 		addr, _, ok := client(r)
 		if !ok || !atHome(addr) || r.Header.Get("Tailscale-Funnel-Request") != "" {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "not_from_internet"})
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				writeJSON(w, http.StatusForbidden, map[string]string{"error": "not_from_internet"})
+			} else {
+				s.serveFile(w, http.StatusForbidden, "blocked.html")
+			}
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -215,9 +240,12 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	var a apiError
+	var p helper.Problem
 	var tooBig *http.MaxBytesError
 	switch {
 	case errors.As(err, &a):
+	case errors.As(err, &p):
+		a = apiError{http.StatusConflict, p.Code}
 	case errors.Is(err, sql.ErrNoRows):
 		a = apiError{http.StatusNotFound, "not_found"}
 	case errors.As(err, &tooBig):
@@ -234,7 +262,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 			a = apiError{http.StatusInternalServerError, "internal"}
 		}
 	}
-	writeJSON(w, a.Status, map[string]string{"error": a.Code})
+	writeJSON(w, a.Status, map[string]string{"error": a.Code, "detail": p.Detail})
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

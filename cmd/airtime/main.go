@@ -21,6 +21,7 @@ import (
 	"github.com/azzzooiho/airtime/internal/brand"
 	"github.com/azzzooiho/airtime/internal/db"
 	"github.com/azzzooiho/airtime/internal/server"
+	"github.com/azzzooiho/airtime/internal/version"
 )
 
 func env(name, fallback string) string {
@@ -48,6 +49,9 @@ func run() error {
 	}
 	switch cmd {
 	case "serve", "reset-password":
+	case "version":
+		fmt.Println(brand.Name, version.Version)
+		return nil
 	case "setup-code":
 		code, err := auth.SetupToken{Path: filepath.Join(dir, "setup-token")}.Read()
 		if errors.Is(err, os.ErrNotExist) {
@@ -58,7 +62,7 @@ func run() error {
 		}
 		return err
 	default:
-		return fmt.Errorf("unknown command %q; use serve, setup-code or reset-password", cmd)
+		return fmt.Errorf("unknown command %q; use serve, setup-code, reset-password or version", cmd)
 	}
 	d, err := db.Open(ctx, filepath.Join(dir, "db", brand.Slug+".db"), log)
 	if err != nil {
@@ -84,8 +88,9 @@ func run() error {
 	}
 	worker := make(chan struct{})
 	go func() { s.Work(ctx); close(worker) }()
+	s.RunUpdates(ctx)
 	// Only this machine by default; Tailscale passes visitors on from here.
-	srv := &http.Server{Addr: env("AIRTIME_LISTEN", "127.0.0.1:8460"), Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
+	srv := &http.Server{Addr: env("AIRTIME_LISTEN", brand.DefaultListen), Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
 	go func() {
 		<-ctx.Done()
 		c, cancel := context.WithTimeout(context.Background(), 10*time.Second)

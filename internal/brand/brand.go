@@ -9,3 +9,7 @@ const (
 	// Slug is used in file names, cookies and commands.
 	Slug = "airtime"
 )
+
+// DefaultListen is where the app listens unless AIRTIME_LISTEN says otherwise.
+// Only this machine can reach it; Tailscale passes visitors on from here.
+const DefaultListen = "127.0.0.1:8460"

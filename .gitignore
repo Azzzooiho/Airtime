@@ -1,6 +1,9 @@
 /airtime
+/bin/
 /dist/
 /data/
+/web/dist/*
+!/web/dist/.gitkeep
 node_modules/
 *.db
 *.db-*

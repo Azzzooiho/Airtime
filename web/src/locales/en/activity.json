@@ -1,0 +1,14 @@
+{
+  "account_created": "The account was created",
+  "signed_in": "Someone signed in with your password",
+  "login_failed": "A sign-in with a wrong name or password",
+  "password_changed": "The password was changed",
+  "two_step_on": "Two-step login was turned on",
+  "two_step_off": "Two-step login was turned off",
+  "video_deleted": "A clip was deleted",
+  "speed_checked": "The speed of a kind of clip was checked",
+  "update_started": "The update to version {{detail}} started",
+  "update_done": "Version {{detail}} was installed",
+  "update_undone": "Version {{detail}} did not work, so the old version came back",
+  "update_failed": "The update to version {{detail}} did not go through"
+}
