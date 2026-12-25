@@ -57,6 +57,7 @@ jobs:
 
   browser:
     name: In a real browser
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -106,6 +107,7 @@ jobs:
 
   install:
     name: Install, update and undo on Debian ${{ matrix.debian }}
+    timeout-minutes: 15
     needs: packages
     runs-on: ubuntu-latest
     strategy:

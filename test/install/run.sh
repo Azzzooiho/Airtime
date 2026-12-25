@@ -63,7 +63,7 @@ mkdir -p /etc/systemd/system/airtime.service.d
 printf "[Service]\nEnvironment=AIRTIME_TEST_RELEASES=http://127.0.0.1:9000\n" > /etc/systemd/system/airtime.service.d/test.conf
 systemctl daemon-reload; systemctl start site.socket'
 fake_tailscale() {
-  sh_c 'cat > /usr/local/bin/tailscale <<"E"
+  sh_c 'cat > /usr/bin/tailscale <<"E"
 #!/bin/bash
 case "$*" in
   "status --json --peers=false") printf "{\n  \"BackendState\": \"Running\",\n  \"Self\": {\n    \"DNSName\": \"box.tail1234.ts.net.\"\n  }\n}\n" ;;
@@ -73,7 +73,7 @@ case "$*" in
   *) echo "unexpected: $*" >&2; exit 1 ;;
 esac
 E
-chmod +x /usr/local/bin/tailscale'
+chmod +x /usr/bin/tailscale'
 }
 latest() { cp "$site/repos/Azzzooiho/Airtime/releases/$1.json" "$site/repos/Azzzooiho/Airtime/releases/latest"; }
 # The installer as people run it: piped into bash, so it can never ask anything.
@@ -198,11 +198,11 @@ in_c airtime-connect | grep -q "https://box.tail1234.ts.net:8460" || die "connec
 ok "airtime-connect on and off"
 
 in_c airtime-uninstall >/dev/null 2>&1
-in_c test ! -e /usr/bin/airtime -a ! -e /var/lib/airtime-helper -a ! -e /serve.json -a -s /var/lib/airtime/db/airtime.db || die "uninstall"
+in_c test ! -e /usr/bin/airtime -a ! -e /var/lib/airtime-helper -a ! -e /serve.json -a -s /var/lib/airtime/db/airtime.db || die "uninstall: $(in_c ls -d /usr/bin/airtime /var/lib/airtime-helper /serve.json 2>&1)"
 ok "uninstall keeps the data"
 
 # A machine where another program has the port, with the old data still there.
-sh_c 'rm -f /usr/local/bin/tailscale; printf "[Socket]\nListenStream=127.0.0.1:8460\nAccept=yes\n" > /etc/systemd/system/other.socket
+sh_c 'rm -f /usr/bin/tailscale; printf "[Socket]\nListenStream=127.0.0.1:8460\nAccept=yes\n" > /etc/systemd/system/other.socket
   cp /etc/systemd/system/site@.service /etc/systemd/system/other@.service; systemctl daemon-reload; systemctl start other.socket'
 out="$(install_sh)" || die "second install: $out"
 grep -q "takes port 8461" <<<"$out" || die "port: $out"

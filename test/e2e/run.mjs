@@ -52,7 +52,7 @@ async function run() {
     assert(i < 50, 'the server did not start')
     await new Promise((r) => setTimeout(r, 100))
   }
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'light', locale: 'en-GB', acceptDownloads: true })
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1, hasTouch: true, colorScheme: 'light', locale: 'en-GB', acceptDownloads: true })
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
   current = page
