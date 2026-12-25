@@ -123,13 +123,15 @@ install_new() {
 # tests the new version and puts the old one back if it does not start.
 update() {
   say "Updating from $(installed) to $VERSION"
-  local stage="$DATA/updates/$VERSION" answer state="" i
-  rm -rf "$DATA/updates"
-  install -d -o airtime -g airtime "$DATA/updates" "$stage"
-  install -o airtime -g airtime -m 0600 "$WORK"/* "$stage/"
+  local answer state="" i
+  # As the app's own user: the administrator never writes in a folder that the
+  # app controls. The helper checks the files again.
+  # shellcheck disable=SC2016 # $1 belongs to the inner shell
+  tar -C "$WORK" -c . | runuser -u airtime -- sh -c 'rm -rf "$1" && mkdir -p "$1/$2" && tar -x -C "$1/$2"' sh "$DATA/updates" "$VERSION" ||
+    die "The update could not be put ready." "Your version still runs."
   answer="$(curl -sS --unix-socket /run/airtime/helper.sock -d "{\"version\":\"$VERSION\"}" http://h/v1/update)" ||
     die "The update helper does not answer." "Your version still runs."
-  rm -rf "$DATA/updates"
+  runuser -u airtime -- rm -rf "$DATA/updates"
   if grep -q '"error"' <<<"$answer"; then
     die "The update was refused: $answer" "Your version still runs."
   fi
