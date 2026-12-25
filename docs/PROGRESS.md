@@ -3,18 +3,28 @@
 **Status:** Milestone 1, foundations and measuring.
 
 ## Done
-- Setup questions answered (personal answers are deliberately not recorded here)
 - Research, with gaps listed in `training-sources.md`
+- Three home screen designs in `design/home-directions`
+- The service behind the pages: first account, login, two-step login, upload, cleaning, frame times, frame
+  pictures, stopwatch check, jump height with error, reach test, separate histories, export
 
 ## Next
-- Milestone 1 is under way. The look of the app: waiting for the owner to pick A, B or C (`design/home-directions`)
+1. The owner picks design A, B or C
+2. Pages: login, Measure with the frame viewer, history, Settings
+3. Installer, signed releases, Update now with automatic undo, beginner guide
+4. Check with real clips from the owner's phone
 
 ## Approvals given
 - Overall plan, including Go and React (25 December 2026)
 - AGPL-3.0-or-later licence
 - No backup feature; one temporary database copy during updates
 
+## Approvals pending
+- Visual direction
+- Training limits (before Milestone 2)
+
 ## Known problems
+- Nothing has been tested with a real phone video yet, only with generated clips.
 - Most sports-science papers could not be opened in full. Their numbers are marked "Summary" in
   `training-sources.md` and must be confirmed before the training limits are final.
-- The owner's phone: 240 fps slow motion and how its files store time are `UNVERIFIED` until a real clip is checked.
+- 240 fps slow motion on the owner's phone is `UNVERIFIED`.

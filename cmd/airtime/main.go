@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Command airtime runs the app and its few maintenance commands.
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/azzzooiho/airtime/internal/auth"
+	"github.com/azzzooiho/airtime/internal/brand"
+	"github.com/azzzooiho/airtime/internal/db"
+	"github.com/azzzooiho/airtime/internal/server"
+)
+
+func env(name, fallback string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	dir := env("AIRTIME_DATA", "/var/lib/"+brand.Slug)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	cmd := "serve"
+	if len(os.Args) > 1 {
+		cmd = os.Args[1]
+	}
+	switch cmd {
+	case "serve", "reset-password":
+	case "setup-code":
+		code, err := auth.SetupToken{Path: filepath.Join(dir, "setup-token")}.Read()
+		if errors.Is(err, os.ErrNotExist) {
+			return errors.New("there is no setup code: the account exists already, or the app has not started yet")
+		}
+		if err == nil {
+			fmt.Println(code)
+		}
+		return err
+	default:
+		return fmt.Errorf("unknown command %q; use serve, setup-code or reset-password", cmd)
+	}
+	d, err := db.Open(ctx, filepath.Join(dir, "db", brand.Slug+".db"), log)
+	if err != nil {
+		return err
+	}
+	defer d.Close()
+	if cmd == "reset-password" {
+		// Read from the keyboard, so the password never ends up in the shell's history.
+		fmt.Print("New password (at least 10 characters): ")
+		line, err := bufio.NewReader(os.Stdin).ReadString('\n')
+		if err != nil {
+			return err
+		}
+		name, err := server.ResetPassword(ctx, d, strings.TrimRight(line, "\r\n"))
+		if err == nil {
+			fmt.Printf("Done. Sign in as %s. Two-step login is off, and all devices are signed out.\n", name)
+		}
+		return err
+	}
+	s, err := server.New(d, dir, log)
+	if err != nil {
+		return err
+	}
+	worker := make(chan struct{})
+	go func() { s.Work(ctx); close(worker) }()
+	// Only this machine by default; Tailscale passes visitors on from here.
+	srv := &http.Server{Addr: env("AIRTIME_LISTEN", "127.0.0.1:8460"), Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
+	go func() {
+		<-ctx.Done()
+		c, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(c)
+	}()
+	log.Info("started", "address", "http://"+srv.Addr)
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	<-worker
+	return nil
+}
